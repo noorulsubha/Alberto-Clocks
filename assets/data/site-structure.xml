@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<albertoWebsite name="Alberto Watches" type="single-page-application">
+  <navigation>
+    <section id="home" label="Home" />
+    <section id="products" label="Products" />
+    <section id="technology" label="Technology" />
+    <section id="store-locator" label="Store Locator" />
+    <section id="support" label="Support" />
+    <section id="gallery" label="Gallery" />
+    <section id="about" label="About Us" />
+    <section id="contact" label="Contact Us" />
+    <section id="sitemap" label="Sitemap" />
+  </navigation>
+  <productCategories>
+    <category name="Luxury" />
+    <category name="Vintage" />
+    <category name="Smart" />
+    <category name="Sport" />
+    <category name="Clocks" />
+    <category name="Solar" />
+  </productCategories>
+  <dataSources>
+    <source format="JSON" path="assets/data/products.json" purpose="Product catalogue and demonstration prices" />
+  </dataSources>
+</albertoWebsite>

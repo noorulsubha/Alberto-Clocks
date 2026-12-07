@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover the Alberto Watches collection in Karachi: luxury timepieces, vintage classics, smart watches and clocks. Prices in Pakistani rupees (PKR).">
+  <meta name="theme-color" content="#101a2a">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>Alberto Watches | Time, Crafted Beautifully</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+
+  <!-- Styles for the Karachi map blocks injected by the enhancement script below.
+       Colours match the site palette: midnight navy (#101a2a) and champagne gold (#d8b777). -->
+  <style id="karachi-map-styles">
+    .kmap { background:#101a2a; color:#f6f1e7; border-radius:14px; overflow:hidden; box-shadow:0 12px 32px rgba(16,26,42,.18); margin-top:1.25rem; text-align:left; }
+    .kmap-title { margin:0; padding:.9rem 1.1rem .2rem; font-family:'Playfair Display',serif; font-size:1.1rem; color:#f0d9a6; }
+    .kmap-chips { display:flex; flex-wrap:wrap; gap:.4rem; padding:.6rem 1.1rem; }
+    .kmap-chip { border:1px solid rgba(216,183,119,.5); background:transparent; color:#f0d9a6; border-radius:999px; padding:.2rem .7rem; font-size:.78rem; cursor:pointer; transition:background .2s,color .2s; }
+    .kmap-chip:hover, .kmap-chip.is-active { background:#d8b777; color:#101a2a; }
+    .kmap-frame { display:block; width:100%; height:320px; border:0; background:#1b2a42; }
+    .kmap-compact .kmap-frame { height:220px; }
+    .kmap-large .kmap-frame { height:100%; min-height:380px; }
+    .kmap-large { height:100%; margin-top:0; display:flex; flex-direction:column; }
+    .kmap-large .kmap-frame { flex:1; }
+    .kmap-links { display:flex; flex-wrap:wrap; gap:.8rem; padding:.7rem 1.1rem; font-size:.82rem; }
+    .kmap-links a { color:#f0d9a6; text-decoration:underline; }
+    .kmap-band { padding:3rem 0; background:#f6f1e7; }
+    .kmap-band .kmap-inner { max-width:1140px; margin:0 auto; padding:0 1rem; }
+    .kmap-band h2 { font-family:'Playfair Display',serif; color:#101a2a; text-align:center; margin-bottom:.4rem; }
+    .kmap-band p.kmap-sub { text-align:center; color:#5b5f68; margin-bottom:0; }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div class="boot-screen"><span class="boot-mark">A</span><p>Preparing your timepiece experience…</p></div>
+  </div>
+
+  <!-- React powers the single-page interface. CDN scripts keep this project simple to run without a build step. -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Precompiled React application; Babel is not needed in the browser. -->
+  <script src="assets/js/app.js"></script>
+
+  <!--
+    Alberto Watches enhancement script.
+    It runs after the React app (assets/js/app.js) has drawn the page and does four things:
+      1. Shows every watch by default (clicks the "All" filter once).
+      2. Converts all USD prices to Pakistani rupees (PKR) wherever they appear.
+      3. Replaces placeholder address/hours/phone text with Karachi sample details.
+      4. Adds interactive Karachi maps in five places (gallery band, store locator, about, contact, footer).
+    No other project file needs to change; edit the constants below to adjust behaviour.
+  -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* ---------- Settings ---------- */
+
+    // Fallback rate, used only for a price that is not in the table below (e.g. a new watch added to the JSON).
+    var USD_TO_PKR = 280;
+
+    // Assumed PKR selling prices for the nine sample watches (USD value in the JSON file -> price shown in rupees).
+    // These are planning assumptions, not real Alberto retail prices; edit the right-hand numbers to change a price.
+    var PRICE_TABLE = {
+      1890: 525000,  // ALB-001 Aurelia Grand Chronograph
+      1150: 320000,  // ALB-002 Heritage Automatic 1968
+      399:  110000,  // ALB-003 Horizon Smart Pro
+      2440: 685000,  // ALB-004 Meridian Moonphase
+      680:  185000,  // ALB-005 Classic Heritage Leather
+      1090: 300000,  // ALB-006 Voyager Diver 300
+      320:  90000,   // ALB-007 Stellar Desk Clock
+      460:  125000,  // ALB-008 Atelier Wall Clock
+      540:  150000   // ALB-009 Eco Motion Solar
+    };
+
+    // Sample showroom details (replace with real company information before launch).
+    var SHOWROOM_ADDRESS = 'Alberto Watches Showroom, Clifton, Karachi, Pakistan';
+    var SHOWROOM_HOURS   = 'Mon\u2013Sat, 11:00 AM \u2013 9:00 PM';
+    var SHOWROOM_PHONE   = '+92 21 0000 0000';
+
+    // Karachi areas shown on the maps (approximate centre points, latitude / longitude).
+    var AREAS = [
+      { name: 'All Karachi',      lat: 24.8607, lon: 67.0011, span: 0.16 },
+      { name: 'Clifton',          lat: 24.8138, lon: 67.0300, span: 0.03 },
+      { name: 'DHA',              lat: 24.8005, lon: 67.0647, span: 0.03 },
+      { name: 'Saddar',           lat: 24.8546, lon: 67.0207, span: 0.03 },
+      { name: 'Tariq Road',       lat: 24.8730, lon: 67.0580, span: 0.03 },
+      { name: 'Bahadurabad',      lat: 24.8830, lon: 67.0700, span: 0.03 },
+      { name: 'Gulshan-e-Iqbal',  lat: 24.9215, lon: 67.0929, span: 0.03 },
+      { name: 'North Nazimabad',  lat: 24.9370, lon: 67.0400, span: 0.03 },
+      { name: 'Gulistan-e-Johar', lat: 24.9190, lon: 67.1320, span: 0.03 }
+    ];
+
+    /* ---------- Small helpers ---------- */
+
+    // Format a number as Pakistani rupees, e.g. 529000 -> "Rs 529,000".
+    function formatPkr(n) { return 'Rs ' + n.toLocaleString('en-US'); }
+
+    // Convert a USD amount (number) to PKR using the table first, then the exchange rate.
+    function usdToPkr(usd) {
+      if (PRICE_TABLE[usd] !== undefined) { return PRICE_TABLE[usd]; }
+      return Math.round(usd * USD_TO_PKR / 1000) * 1000;
+    }
+
+    // Parse "1,890" or "1890.50" into a number.
+    function parseAmount(text) { return parseFloat(String(text).replace(/,/g, '')); }
+
+    // Find the most specific element (matching the selector) whose text contains the given phrase.
+    // Ancestors also "contain" the phrase, so the match with the shortest text is the right one.
+    function findByText(selector, phrase) {
+      var wanted = phrase.toLowerCase();
+      var list = document.querySelectorAll(selector);
+      var best = null, bestLen = Infinity;
+      for (var i = 0; i < list.length; i++) {
+        var txt = list[i].textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+        if (txt.indexOf(wanted) !== -1 && txt.length < bestLen) { best = list[i]; bestLen = txt.length; }
+      }
+      return best;
+    }
+
+    /* ---------- 1. Text conversion: prices + placeholder details ---------- */
+
+    // Rewrite one text node if it contains a USD price or placeholder text. Returns nothing.
+    function fixTextNode(node) {
+      var value = node.nodeValue;
+      if (!value) { return; }
+
+      // Case A: React printed "$" and the number as two neighbouring text nodes.
+      if (value.trim() === '$' && node.nextSibling && node.nextSibling.nodeType === 3 &&
+          /^\s*[\d,]+(\.\d+)?\s*$/.test(node.nextSibling.nodeValue)) {
+        var pkr = usdToPkr(parseAmount(node.nextSibling.nodeValue));
+        node.nodeValue = 'Rs ';
+        node.nextSibling.nodeValue = pkr.toLocaleString('en-US');
+        return;
+      }
+
+      var updated = value
+        // Case B: "$1,890" inside a single text node.
+        .replace(/\$\s*([\d,]+(?:\.\d+)?)/g, function (m, amount) {
+          return formatPkr(usdToPkr(parseAmount(amount)));
+        })
+        // Currency label in the price-list caption.
+        .replace(/\bUSD\b/g, 'PKR')
+        // Placeholder contact details -> Karachi sample details.
+        .replace(/add your real showroom address,? city and country/i, SHOWROOM_ADDRESS)
+        .replace(/add your opening days and times/i, SHOWROOM_HOURS)
+        .replace(/\+00 000 0000000/g, SHOWROOM_PHONE);
+
+      if (updated !== value) { node.nodeValue = updated; }
+    }
+
+    // Walk every text node under root and fix it (scripts/styles are skipped).
+    function fixTextUnder(root) {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          var p = n.parentElement;
+          if (!p || /^(SCRIPT|STYLE|NOSCRIPT|IFRAME)$/.test(p.tagName)) { return NodeFilter.FILTER_REJECT; }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var nodes = [];
+      while (walker.nextNode()) { nodes.push(walker.currentNode); }
+      nodes.forEach(fixTextNode);
+    }
+
+    /* ---------- 2. Karachi map component ---------- */
+
+    var mapCounter = 0;
+
+    // Build the OpenStreetMap embed URL for an area (a small bounding box around the marker).
+    function embedUrl(area) {
+      var dLon = area.span, dLat = area.span * 0.6;
+      var bbox = [area.lon - dLon, area.lat - dLat, area.lon + dLon, area.lat + dLat].join(',');
+      return 'https://www.openstreetmap.org/export/embed.html?bbox=' + bbox +
+             '&layer=mapnik&marker=' + area.lat + ',' + area.lon;
+    }
+
+    // Create a map block: title, area chips, map frame and Google Maps links.
+    // size: 'large' | 'normal' | 'compact'
+    function createKarachiMap(title, size) {
+      mapCounter += 1;
+      var wrap = document.createElement('div');
+      wrap.className = 'kmap kmap-' + size;
+      wrap.id = 'karachi-map-' + mapCounter;
+
+      var h = document.createElement('h3');
+      h.className = 'kmap-title';
+      h.textContent = title;
+      wrap.appendChild(h);
+
+      var chips = document.createElement('div');
+      chips.className = 'kmap-chips';
+      wrap.appendChild(chips);
+
+      var frame = document.createElement('iframe');
+      frame.className = 'kmap-frame';
+      frame.title = 'Map of Karachi: ' + title;
+      frame.loading = 'lazy';
+      frame.referrerPolicy = 'no-referrer';
+      frame.src = embedUrl(AREAS[0]);
+      wrap.appendChild(frame);
+
+      var links = document.createElement('div');
+      links.className = 'kmap-links';
+      var open = document.createElement('a');
+      open.target = '_blank'; open.rel = 'noopener';
+      open.textContent = 'Open in Google Maps';
+      var dir = document.createElement('a');
+      dir.target = '_blank'; dir.rel = 'noopener';
+      dir.textContent = 'Get directions';
+      links.appendChild(open); links.appendChild(dir);
+      wrap.appendChild(links);
+
+      // Point the map and the links at the chosen area.
+      function select(area, chip) {
+        frame.src = embedUrl(area);
+        var q = area.lat + ',' + area.lon;
+        open.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Alberto Watches ' + area.name + ' Karachi') + '&center=' + q;
+        dir.href  = 'https://www.google.com/maps/dir/?api=1&destination=' + q;
+        Array.prototype.forEach.call(chips.children, function (c) { c.classList.remove('is-active'); });
+        chip.classList.add('is-active');
+      }
+
+      AREAS.forEach(function (area, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'kmap-chip' + (i === 0 ? ' is-active' : '');
+        b.textContent = area.name;
+        b.addEventListener('click', function () { select(area, b); });
+        chips.appendChild(b);
+        if (i === 0) { select(area, b); }
+      });
+      return wrap;
+    }
+
+    /* ---------- 3. Place the five maps ---------- */
+
+    // Each placer returns true once its map exists; it is retried until the React page has rendered.
+    var placers = [
+
+      // Map 1: full-width "Find Alberto across Karachi" band, placed lower on the page
+      // (right after the Gallery section), not at the top below the hero.
+      function placeHome() {
+        if (document.getElementById('karachi-home-band')) { return true; }
+        var heading = findByText('h1,h2,h3', 'details worth a second look');
+        var section = heading && heading.closest('section');
+        if (!section) { return false; }
+        var band = document.createElement('section');
+        band.id = 'karachi-home-band';
+        band.className = 'kmap-band';
+        band.innerHTML = '<div class="kmap-inner"><h2>Find Alberto across Karachi</h2>' +
+          '<p class="kmap-sub">Pick an area to see it on the map.</p></div>';
+        band.firstChild.appendChild(createKarachiMap('Alberto showrooms \u2013 Karachi', 'normal'));
+        // Insert directly after the Gallery section.
+        section.parentNode.insertBefore(band, section.nextSibling);
+        return true;
+      },
+
+      // Map 2: Store Locator, replacing the placeholder artwork on the right.
+      function placeStoreLocator() {
+        if (document.getElementById('karachi-store-map')) { return true; }
+        var heading = findByText('h1,h2,h3', 'see the details up close');
+        if (!heading) { return false; }
+        var note = findByText('div,span,p', 'add the real address before launch');
+        var panel = note;
+        // Climb from the placeholder caption to the whole right-hand panel (the sibling of the text column).
+        while (panel && panel.parentElement && !panel.parentElement.contains(heading)) { panel = panel.parentElement; }
+        var map = createKarachiMap('Alberto Watches \u2013 Karachi', 'large');
+        map.id = 'karachi-store-map';
+        if (panel && panel.parentElement && panel !== heading) {
+          panel.parentElement.insertBefore(map, panel);
+          panel.style.display = 'none';
+        } else {
+          heading.closest('section').appendChild(map);
+        }
+        return true;
+      },
+
+      // Map 3: About Us, compact card under the story text.
+      function placeAbout() {
+        if (document.getElementById('karachi-about-map')) { return true; }
+        var heading = findByText('h1,h2,h3', 'more than a way to tell time');
+        if (!heading || !heading.parentElement) { return false; }
+        var map = createKarachiMap('Visit us in Karachi', 'compact');
+        map.id = 'karachi-about-map';
+        heading.parentElement.appendChild(map);
+        return true;
+      },
+
+      // Map 4: Contact Us, below the contact card and form.
+      function placeContact() {
+        if (document.getElementById('karachi-contact-map')) { return true; }
+        var heading = findByText('h1,h2,h3', 'we would love to hear from you');
+        var section = heading && heading.closest('section');
+        if (!section) { return false; }
+        var map = createKarachiMap('Our Karachi showroom locations', 'normal');
+        map.id = 'karachi-contact-map';
+        (section.querySelector('.container') || section).appendChild(map);
+        return true;
+      },
+
+      // Map 5: Footer, compact map at the end.
+      function placeFooter() {
+        if (document.getElementById('karachi-footer-map')) { return true; }
+        var footer = document.querySelector('footer');
+        if (!footer) { return false; }
+        var map = createKarachiMap('Find us in Karachi', 'compact');
+        map.id = 'karachi-footer-map';
+        (footer.querySelector('.container') || footer).appendChild(map);
+        return true;
+      }
+    ];
+
+    /* ---------- 4. Show every watch by default ---------- */
+
+    var allClicked = false;
+    // Click the "All" filter once so the whole collection is visible (the page may start on one filter).
+    function showAllWatches() {
+      if (allClicked) { return true; }
+      var heading = findByText('h1,h2,h3', 'discover the collection');
+      var section = heading && heading.closest('section');
+      if (!section) { return false; }
+      var buttons = section.querySelectorAll('button');
+      for (var i = 0; i < buttons.length; i++) {
+        if (buttons[i].textContent.trim().toLowerCase() === 'all') {
+          buttons[i].click();
+          allClicked = true;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    /* ---------- 5. Start-up: wait for React, then keep text converted ---------- */
+
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      var root = document.getElementById('root');
+      if (root && root.querySelector('section, footer')) {
+        var done = placers.map(function (p) { return p(); });
+        done.push(showAllWatches());
+        fixTextUnder(root);
+        // Stop once everything is placed, or after about 15 seconds.
+        if (done.every(Boolean) || tries > 50) { clearInterval(timer); }
+      }
+    }, 300);
+
+    // React re-renders (filters, popup, forms): convert any new text it adds.
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) { return; }
+      pending = true;
+      requestAnimationFrame(function () {
+        pending = false;
+        var root = document.getElementById('root');
+        if (root) { fixTextUnder(root); }
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+    // Re-check the price popup, which React renders outside #root in some Bootstrap setups.
+    document.addEventListener('click', function () { setTimeout(function () { fixTextUnder(document.body); }, 150); });
+  })();
+  </script>
+</body>
+</html>
